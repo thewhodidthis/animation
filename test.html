@@ -4,58 +4,58 @@
     <meta charset="utf-8">
     <title>animation.js</title>
     <script type="module">
-      import "https://thewhodidthis.github.io/cutaway/main.js"
-      import { assert, report } from "https://thewhodidthis.github.io/tapeless/main.js"
-      import createLoop from "./main.js"
+    import "https://thewhodidthis.github.io/cutaway/main.js"
+    import { assert, report } from "https://thewhodidthis.github.io/tapeless/main.js"
+    import createLoop from "./main.js"
 
-      const { ok, notOk, equal } = assert
+    const { ok, notOk, equal } = assert
 
-      try {
-        createLoop()
-      } catch (e) {
-        ok
-          .describe("thrown")
-          .test(e)
-          .describe("TypeError", "will throw sans callback")
-          .test(e instanceof TypeError)
-      }
+    try {
+      createLoop()
+    } catch (e) {
+      ok
+        .describe("thrown")
+        .test(e)
+        .describe("TypeError", "will throw sans callback")
+        .test(e instanceof TypeError)
+    }
 
-      const animation = createLoop(Function)
-      const methods = ["start", "stop", "play", "pause"]
+    const animation = createLoop(Function)
+    const methods = ["start", "stop", "play", "pause"]
+
+    ok
+      .describe("methods in place")
+      .test(Object.keys(animation).every((k) => methods.includes(k)))
+
+    const { play, stop } = animation
+
+    try {
+      const f = play()
 
       ok
-        .describe("methods in place")
-        .test(Object.keys(animation).every(k => methods.includes(k)))
+        .describe("play", "does not throw")
+        .test(f)
+    } catch (e) {
+      ok
+        .describe("unexpected")
+        .test(e)
+    }
 
-      const { play, stop } = animation
+    const id = play()
 
-      try {
-        const f = play()
+    equal
+      .describe("frame id hasn't changed")
+      .test(play(), id)
+      .describe("frame id hasn't changed")
+      .test(play(), id)
+      .describe("frame id hasn't changed", "will avoid stacking")
+      .test(play(), id)
 
-        ok
-          .describe("play", "does not throw")
-          .test(f)
-      } catch (e) {
-        ok
-          .describe("unexpected")
-          .test(e)
-      }
+    notOk
+      .describe("stop")
+      .test(stop())
 
-      const id = play()
-
-      equal
-        .describe("frame id hasn't changed")
-        .test(play(), id)
-        .describe("frame id hasn't changed")
-        .test(play(), id)
-        .describe("frame id hasn't changed", "will avoid stacking")
-        .test(play(), id)
-
-      notOk
-        .describe("stop")
-        .test(stop())
-
-      report()
+    report()
     </script>
   </head>
   <body></body>
